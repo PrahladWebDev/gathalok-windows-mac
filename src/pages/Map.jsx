@@ -1,9 +1,7 @@
 import React from 'react';
-import { View, Text } from '../ui/primitives';
+import { View } from '../ui/primitives';
 import Screen from '../ui/Screen';
 import MagicalTitle from '../ui/MagicalTitle';
-import Card from '../ui/Card';
-import PillBadge from '../ui/PillBadge';
 import Flag from '../ui/Flag';
 import { SkeletonGrid } from '../ui/Skeleton';
 import ErrorState from '../ui/ErrorState';
@@ -11,10 +9,12 @@ import { useTheme } from '../context/ThemeContext';
 import { useNavigation } from '../router/navAdapter';
 import useFocusedFetch from '../hooks/useFocusedFetch';
 import api from '../api/client';
-import { COUNTRIES } from '../data/countries';
+import { COUNTRIES, getCountryColor } from '../data/countries';
+import { getRealmImage } from '../data/realmImages';
 
 // Tile-grid "map" instead of a literal geographic map — every country as a
-// card showing its live story count. No mapping library or API key needed.
+// photo tile (landmark picture, flag, name, live story count). No mapping
+// library or API key needed.
 export default function MapPage() {
   const theme = useTheme();
   const navigation = useNavigation();
@@ -36,24 +36,42 @@ export default function MapPage() {
       ) : status === 'error' ? (
         <ErrorState onRetry={reload} />
       ) : (
-        <View style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }}>
+        <View style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
           {sorted.map((item) => {
             const count = counts[item.name] || 0;
+            const color = getCountryColor(item.name);
+            const photo = getRealmImage(item.name);
+            const fill = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 };
             return (
-              <Card
+              <button
                 key={item.name}
-                onPress={() => navigation.navigate('CountryDetail', { countryName: item.name })}
-                accessibilityLabel={`${item.name}, ${count} ${count === 1 ? 'tale' : 'tales'}`}
-                style={{ alignItems: 'center', padding: '20px 10px', opacity: count ? 1 : 0.55 }}
+                type="button"
+                className="gk-touchable"
+                onClick={() => navigation.navigate('CountryDetail', { countryName: item.name })}
+                aria-label={`${item.name}, ${count} ${count === 1 ? 'tale' : 'tales'}`}
+                style={{
+                  position: 'relative', height: 170, padding: 0, overflow: 'hidden', cursor: 'pointer',
+                  borderRadius: theme.radius.lg, boxSizing: 'border-box', textAlign: 'left', font: 'inherit', color: '#fff',
+                  border: `${theme.border.width}px solid ${theme.uiStyle === 'elevated' ? theme.colors.border : theme.colors.text}`,
+                  boxShadow: theme.shadow.card,
+                  background: `linear-gradient(135deg, ${color}, #000)`, // fallback when a country has no photo
+                }}
               >
-                <Flag code={item.code} size={40} style={{ marginBottom: 4 }} />
-                <Text style={{ ...theme.typography.h4, marginTop: 8, textAlign: 'center' }} numberOfLines={1}>{item.name}</Text>
-                <PillBadge
-                  label={count ? `${count} ${count === 1 ? 'tale' : 'tales'}` : 'No tales yet'}
-                  tone={count ? 'accent' : 'neutral'}
-                  style={{ marginTop: 8 }}
-                />
-              </Card>
+                {photo ? <img src={photo} alt="" loading="lazy" draggable={false} style={{ ...fill, width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
+                {/* dark fade so the text stays readable on any photo */}
+                <div style={{ ...fill, background: 'linear-gradient(to bottom, rgba(0,0,0,0.05), rgba(0,0,0,0.25) 55%, rgba(0,0,0,0.8))' }} />
+                <div style={{ ...fill, padding: 12, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                  <span style={{ alignSelf: 'flex-start', background: 'rgba(0,0,0,0.45)', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 600, color: '#fff' }}>
+                    {count ? `${count} ${count === 1 ? 'tale' : 'tales'}` : 'No tales yet'}
+                  </span>
+                  <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                    <Flag code={item.code} size={28} />
+                    <span style={{ ...theme.typography.h4, color: '#fff', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textShadow: '0 1px 4px rgba(0,0,0,0.6)' }}>
+                      {item.name}
+                    </span>
+                  </div>
+                </div>
+              </button>
             );
           })}
         </View>

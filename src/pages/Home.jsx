@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView } from '../ui/primitives';
+import { View, Text, ScrollView, TouchableOpacity } from '../ui/primitives';
 import Screen from '../ui/Screen';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
@@ -15,6 +15,7 @@ import { useNavigation } from '../router/navAdapter';
 import api from '../api/client';
 import { CATEGORIES } from '../data/categories';
 import { COUNTRIES } from '../data/countries';
+import { getCategoryImage } from '../data/categoryImages';
 
 function SectionHeader({ label, title, onPress, actionLabel = 'View all' }) {
   const theme = useTheme();
@@ -145,19 +146,36 @@ export default function Home() {
       </ScrollView>
 
       <SectionHeader label="Discover" title="Browse by Category" />
-      <View style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 10, marginBottom: 24 }}>
-        {CATEGORIES.map((cat) => (
-          <Card
-            key={cat.slug}
-            onPress={() => navigation.navigate('ExploreTab', { category: cat.slug })}
-            style={{ alignItems: 'center', padding: '16px 10px' }}
-          >
-            <Text style={{ fontSize: 26 }}>{cat.icon}</Text>
-            <Text style={{ ...theme.typography.small, marginTop: 6, textAlign: 'center', textTransform: 'none', fontSize: 12 }} numberOfLines={2}>
-              {cat.name}
-            </Text>
-          </Card>
-        ))}
+      {/* Big round category pictures with a glow in each category's colour */}
+      <View style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 22, marginBottom: 28, padding: '8px 0' }}>
+        {CATEGORIES.map((cat) => {
+          const photo = getCategoryImage(cat.slug);
+          return (
+            <TouchableOpacity
+              key={cat.slug}
+              onPress={() => navigation.navigate('ExploreTab', { category: cat.slug })}
+              accessibilityLabel={`Browse ${cat.name}`}
+              style={{ alignItems: 'center' }}
+            >
+              <div
+                style={{
+                  width: 120, height: 120, borderRadius: '50%', overflow: 'hidden', boxSizing: 'border-box',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: '2px solid rgba(255,255,255,0.35)',
+                  background: `radial-gradient(circle at 50% 30%, ${cat.color}, #000)`, // fallback when there is no photo
+                  boxShadow: `0 0 30px 4px ${cat.color}88`,
+                }}
+              >
+                {photo
+                  ? <img src={photo} alt="" loading="lazy" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  : <span style={{ fontSize: 48 }}>{cat.icon}</span>}
+              </div>
+              <Text style={{ ...theme.typography.small, marginTop: 12, textAlign: 'center', textTransform: 'none', fontSize: 13, fontWeight: 600, color: theme.colors.text }} numberOfLines={2}>
+                {cat.name}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       <Card style={{ alignItems: 'center', padding: '28px 20px', marginTop: 4 }}>
