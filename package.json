@@ -10,9 +10,9 @@
     "build:web": "node scripts/build-web.js",
     "start": "npm run build:web && electron .",
     "dev": "cross-env ELECTRON_DEV_URL=http://localhost:3000 electron .",
-    "build:win": "npm run build:web && electron-builder --win",
-    "build:win:dir": "npm run build:web && electron-builder --win --dir",
-    "dist": "npm run build:web && electron-builder"
+    "build:win": "npm run build:web && electron-builder --win --publish never",
+    "build:win:dir": "npm run build:web && electron-builder --win --dir --publish never",
+    "dist": "npm run build:web && electron-builder --publish never"
   },
   "dependencies": {},
   "devDependencies": {
