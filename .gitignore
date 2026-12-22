@@ -42,3 +42,6 @@ desktop.ini
 *.p12
 *.pem
 *.key
+# Built website shown by the app (scripts/build-web.js)
+web-dist/
+.web-src/

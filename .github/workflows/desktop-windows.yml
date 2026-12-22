@@ -1,0 +1,26 @@
+# Builds the Windows installer (.exe) and the Microsoft Store package (.appx)
+# from the latest website code. Run it from the Actions tab ("Run workflow"),
+# or push a tag like v1.1.0. Download the files from the run's "Artifacts".
+name: Desktop (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gathalok-windows
+          path: |
+            release/*.exe
+            release/*.appx
