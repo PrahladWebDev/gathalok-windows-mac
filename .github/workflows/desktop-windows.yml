@@ -18,9 +18,13 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build:win
+      # Two downloads: the Store package on its own (upload this in Partner Center),
+      # and the installer for testing (browsers may warn about it: it is not code-signed).
       - uses: actions/upload-artifact@v4
         with:
-          name: gathalok-windows
-          path: |
-            release/*.exe
-            release/*.appx
+          name: gathalok-microsoft-store-appx
+          path: release/*.appx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gathalok-windows-installer-exe
+          path: release/*.exe
