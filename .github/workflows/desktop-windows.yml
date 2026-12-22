@@ -1,6 +1,7 @@
 # Builds the Windows installer (.exe) and the Microsoft Store package (.appx)
 # from the latest website code. Run it from the Actions tab ("Run workflow"),
 # or push a tag like v1.1.0. Download the files from the run's "Artifacts".
+# A tag also publishes a GitHub release with both files attached.
 name: Desktop (Windows)
 
 on:
@@ -11,6 +12,8 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write   # to publish the release when a tag is pushed
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,3 +31,26 @@ jobs:
         with:
           name: gathalok-windows-installer-exe
           path: release/*.exe
+      - name: Publish GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: GathaLok ${{ github.ref_name }}
+          body: |
+            GathaLok desktop for Windows. The app now shows the GathaLok website in its own window, so it has every website feature.
+
+            **What's new**
+            - Read GathaLok in Hindi: switch the whole app between English and हिन्दी
+            - Tales in Hindi, with an English | हिन्दी switch on each tale
+            - Richer tales with pictures, headings and quotes
+            - Listen to tales with narration
+            - A new tale every day, reading streaks and shareable reading lists
+            - Share your own tales in English or Hindi
+
+            **Download**
+            - `GathaLok Setup <version>.exe`: installer. Windows may show "Windows protected your PC" because it is not code-signed: choose More info, then Run anyway.
+            - Or get it from the Microsoft Store (signed, updates itself).
+            - The `.appx` file is the Microsoft Store package.
+          files: |
+            release/*.exe
+            release/*.appx
